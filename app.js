@@ -122,6 +122,9 @@ function mobileDe(id,n){const r=rec(id,n,false);return (r&&r.mobile)||tab(id).mo
 const MVS=()=>MOUV.filter(m=>estTle()||!m.tle);
 
 /* ---------- Affichage ---------- */
+/* Plusieurs groupes sur le même appareil : une couleur différente par groupe (toujours la même pour un groupe donné) */
+const COUL_G=["#c2410c", "#1d4ed8", "#6d28d9"];
+function coulG(id){const i=Object.keys(ROOT.groupes).sort().indexOf(id);return COUL_G[(i<0?0:i)%COUL_G.length]}
 function vChoix(){
   const G=Object.entries(ROOT.groupes).sort((a,b)=>(a[1].classe||'').localeCompare(b[1].classe||'','fr')||(b[1].vu||0)-(a[1].vu||0));
   const nom=g=>g.noms&&g.noms.length?g.noms.map(esc).join(' · '):'Binôme à compléter';
@@ -130,7 +133,7 @@ function vChoix(){
   /* v1.17 : accueil allégé — le binôme en premier, en grand et en couleur ; « Nouveau binôme » replié ; démo en petit (le QR du jour se scanne dans la séance) */
   const nouveau=`${C.length?`<div class="rangee" style="margin-bottom:10px">${C.map(c=>`<button type="button" class="bt" data-act="nouveau" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}<button type="button" class="bt orange" data-act="nouveauqr" style="display:flex;width:100%;max-width:520px;justify-content:center;min-height:54px;font-size:18px">📷 Scanner le QR de la classe</button>`;
   return `<h2>${G.length?'Ton binôme':'Commencer'}</h2>
-  ${G.length?Object.entries(parC).map(([c,L])=>`<p class="acc-cl">${esc(c)}</p><div class="acc-grp">${L.map(([id,g])=>{const ne=g.nonEnv&&g.nonEnv.length;return `<button type="button" class="acc-g" data-act="choisir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${nom(g)}</span>${ne?`<span class="acc-ne">⚠ Séance ${g.nonEnv.join(', ')} non envoyée</span>`:''}</button>`}).join('')}</div>`).join('')
+  ${G.length?Object.entries(parC).map(([c,L])=>`<p class="acc-cl">${esc(c)}</p><div class="acc-grp">${L.map(([id,g])=>{const ne=g.nonEnv&&g.nonEnv.length;return `<button type="button" class="acc-g" style="background:${coulG(id)}" data-act="choisir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${nom(g)}</span>${ne?`<span class="acc-ne">⚠ Séance ${g.nonEnv.join(', ')} non envoyée</span>`:''}</button>`}).join('')}</div>`).join('')
     +`<details class="carte acc-nouveau"><summary>＋ Nouveau binôme</summary>${nouveau}</details>`
   :`<section class="carte"><h3>＋ Nouveau binôme</h3>${nouveau}</section>`}
   <div class="acc-outils"><button type="button" class="bt mini" data-act="demo">👀 Démo</button></div><p style="text-align:center"><label class="small acc-recup" for="reprise">📥 Reprendre un carnet (tablette changée)</label><input id="reprise" type="file" accept=".json,application/json" hidden></p>`;
