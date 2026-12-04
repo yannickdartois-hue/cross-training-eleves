@@ -187,8 +187,8 @@ function vGroupe(){
 function programme(n){
   const s=seanceCycle(n);if(!s)return '';
   const items=s.fiches.filter((f,i)=>!/^(Échauffement|Retour au calme|GAREEPS · bilan)/.test(f.cat)).map(f=>`<li><b>${esc(f.titre)}</b> <span class="muted">· ${f.duree} min</span></li>`).join('');
-  return `<section class="carte prog-seance"><p class="small muted" style="margin:0">Séance ${n} · ${esc(PARCOURS[pk()].nom)}</p><h3 style="margin-top:4px">${esc(s.titre)}</h3><p class="small">${esc(s.obj)}</p><ul class="small">${items}</ul>
-    ${s.mat?`<p class="small muted">Matériel : ${esc(s.mat)}</p>`:''}</section>`;
+  return `<section class="carte prog-seance"><p class="small muted" style="margin:0">Séance ${n} · ${esc(PARCOURS[pk()].nom)}</p><h3 style="margin-top:4px">${esc(s.titre)}</h3><ul class="small">${items}</ul>
+    <details class="rq"><summary>ℹ️ Objectif${s.mat?' et matériel':''}</summary><p class="small">${esc(s.obj)}</p>${s.mat?`<p class="small muted">Matériel : ${esc(s.mat)}</p>`:''}</details></section>`;   /* v1.19 : objectif replié */
 }
 const ressW=W=>W.rpe?CTL.ressentiTxt(W.rpe,10):W.ress5?CTL.ressentiTxt(W.ress5,5):W.ress?CTL.ressentiTxt(W.ress,4):'—';
 const complet=()=>{const r=S&&S.classe&&ROOT.classes&&ROOT.classes[S.classe];return ((r&&r.s)||cfg().s||'l')==='c'}; // saisie complète (réglée par le professeur ; le dernier QR de la classe scanné sur la tablette fait foi)
