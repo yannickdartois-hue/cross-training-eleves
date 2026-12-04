@@ -127,13 +127,13 @@ function vChoix(){
   const nom=g=>g.noms&&g.noms.length?g.noms.map(esc).join(' · '):'Binôme à compléter';
   const parC={};G.forEach(([id,g])=>(parC[g.classe||'Sans classe']=parC[g.classe||'Sans classe']||[]).push([id,g]));
   const C=Object.keys(ROOT.classes).sort();
-  return `<h2>Ouvre le carnet de ton binôme</h2><p class="small muted">Chaque binôme ouvre son carnet avec son code secret.</p>
-  ${G.length?Object.entries(parC).map(([c,L])=>`<section class="carte"><h3>${esc(c)}</h3><div class="choix">${L.map(([id,g])=>{const ne=g.nonEnv&&g.nonEnv.length;return `<button type="button" class="bt grp${ne?' nonenv':''}" data-act="choisir" data-v="${id}">🔒 ${nom(g)}<small>${ne?'⚠ Séance '+g.nonEnv.join(', ')+' non envoyée':'code secret du binôme'}</small></button>`}).join('')}</div></section>`).join(''):'<p class="muted">Aucun binôme sur cet appareil.</p>'}
-  <section class="carte"><h3>Nouveau binôme</h3>
-    ${C.length?`<p class="small muted">Classes déjà enregistrées sur cet appareil :</p><div class="rangee">${C.map(c=>`<button type="button" class="bt" data-act="nouveau" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div><p class="small muted" style="margin-top:10px">Autre classe :</p>`:''}
-    <button type="button" class="bt orange" data-act="nouveauqr" style="display:flex;width:100%;max-width:520px;justify-content:center;min-height:54px;font-size:18px">📷 Scanner le QR de la classe</button></section>
-  <section class="carte"><h3>Reprendre un carnet</h3><p class="small muted">Tablette changée ou vidée : choisis le fichier de sauvegarde du carnet (dans Téléchargements), puis tape votre code secret.</p><label class="bt mini" for="reprise">Reprendre un carnet</label><input id="reprise" type="file" accept=".json,application/json" hidden></section>
-  <section class="carte"><h3>Démonstration</h3><p class="small muted">Pour essayer l’appli sans classe (professeur) : un binôme fictif « Alice · Bruno ». Rien n’est enregistré : les vrais carnets de la tablette ne sont pas touchés.</p><button type="button" class="bt mini" data-act="demo">Ouvrir la démo</button></section>`;
+  /* v1.17 : accueil allégé — le binôme en premier, en grand et en couleur ; « Nouveau binôme » replié ; démo en petit (le QR du jour se scanne dans la séance) */
+  const nouveau=`${C.length?`<div class="rangee" style="margin-bottom:10px">${C.map(c=>`<button type="button" class="bt" data-act="nouveau" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}<button type="button" class="bt orange" data-act="nouveauqr" style="display:flex;width:100%;max-width:520px;justify-content:center;min-height:54px;font-size:18px">📷 Scanner le QR de la classe</button>`;
+  return `<h2>${G.length?'Ton binôme':'Commencer'}</h2>
+  ${G.length?Object.entries(parC).map(([c,L])=>`<p class="acc-cl">${esc(c)}</p><div class="acc-grp">${L.map(([id,g])=>{const ne=g.nonEnv&&g.nonEnv.length;return `<button type="button" class="acc-g" data-act="choisir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${nom(g)}</span>${ne?`<span class="acc-ne">⚠ Séance ${g.nonEnv.join(', ')} non envoyée</span>`:''}</button>`}).join('')}</div>`).join('')
+    +`<details class="carte acc-nouveau"><summary>＋ Nouveau binôme</summary>${nouveau}</details>`
+  :`<section class="carte"><h3>＋ Nouveau binôme</h3>${nouveau}</section>`}
+  <div class="acc-outils"><button type="button" class="bt mini" data-act="demo">👀 Démo</button></div><p style="text-align:center"><label class="small acc-recup" for="reprise">📥 Reprendre un carnet (tablette changée)</label><input id="reprise" type="file" accept=".json,application/json" hidden></p>`;
 }
 function rendre(){
   try{document.documentElement.dataset.qui=S&&S.eleves&&S.eleves.length>1?String(S.cur):''}catch(e){}
@@ -678,7 +678,9 @@ majTheme();
 rendre();
 
 /* Séance du jour (eps-code.js v2, commun) : la saisie ne s’ouvre qu’en cours, en scannant le QR du jour du professeur (2 h). Aucun code à taper. */
-if(window.EPSCode)EPSCode.eleve({app:'cte',qrApp:'CTE',scanner:v=>TTQR.scanner(async t=>{let o;try{o=await TTQR.decoder(t)}catch(e){throw new Error('Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.')}await v(o);return recevoirClasse(o)},{titre:'QR du jour',aide:'Scanne le QR affiché par le professeur : la séance s’ouvre.'}),
-  classe:()=>S&&S.classe||'',seance:()=>S?String(S.seance):'',seances:()=>Array.from({length:NB_SEANCES},(_,i)=>String(i+1)),nom:s=>'Séance '+s,
+/* v1.17 : QR du jour obligatoire pour tous les carnets (cleObligatoire) ; un carnet sans classe, ou dont la classe est écrite autrement, prend celle du QR */
+function classeQR(o){if(!S||(typeof DEMO!=='undefined'&&DEMO)||!o||o.t!=='C'||!o.c||S.classe===o.c)return;const n=c=>String(c||'').toUpperCase().replace(/\s+/g,'');if(!S.classe||n(S.classe)===n(o.c)){S.classe=o.c;sauver()}}
+if(window.EPSCode)EPSCode.eleve({app:'cte',qrApp:'CTE',scanner:v=>TTQR.scanner(async t=>{let o;try{o=await TTQR.decoder(t)}catch(e){throw new Error('Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.')}classeQR(o);await v(o);return recevoirClasse(o)},{titre:'QR du jour',aide:'Scanne le QR affiché par le professeur : la séance s’ouvre.'}),
+  classe:()=>S?(S.classe||'—'):'',cleObligatoire:true,seance:()=>S?String(S.seance):'',seances:()=>Array.from({length:NB_SEANCES},(_,i)=>String(i+1)),nom:s=>'Séance '+s,
   ouvrir:s=>{if(!S)return;S.seance=+s;S.jours=S.jours||{};S.jours[today()]=+s;sauver();rendre()},
   actif:()=>!!S&&['seance','moi','jourj'].includes(S.tab),libre:['qui','tourS','tab','seance','fiche','video','fermer','fermerVoile','imprimer','qrnav','installok'],demo:()=>!!S&&S.classe==='DEMO'});
