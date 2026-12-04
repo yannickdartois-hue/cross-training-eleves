@@ -426,8 +426,8 @@ function vEnvoi(){
   const heure=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   return `<h2>Fin de séance ${n}</h2>${(ev.qr||ev.fichier)&&F.length&&!nonEnvoyees().includes(n)?AVT('bravo','Séance envoyée. Bravo, à la prochaine !'):''}<section class="carte"><h3>Ma séance du jour</h3><ul class="envoi">${lignes}</ul></section>
   <div class="gros">
-    <button class="bt orange" type="button" data-act="enligne" ${F.length?'':'disabled'}>Envoyer ma séance du jour en ligne</button>${ev.fichier?`<p class="ok small">✓ envoyée à ${heure(ev.fichier)}</p>`:''}
-    <button class="bt noir" type="button" data-act="qr" ${F.length?'':'disabled'}>Montrer le QR code</button>${ev.qr?`<p class="ok small">✓ QR montré à ${heure(ev.qr)}</p>`:''}
+    <button class="bt orange" type="button" data-act="qr" ${F.length?'':'disabled'}>▦ Montrer le QR au prof</button>${ev.qr?`<p class="ok small">✓ QR montré à ${heure(ev.qr)}</p>`:''}
+    <button class="bt" type="button" data-act="enligne" ${F.length?'':'disabled'}>☁️ Envoyer en ligne</button>${ev.fichier?`<p class="ok small">✓ envoyée à ${heure(ev.fichier)}</p>`:''}
   </div>
   <div class="rangee" style="margin-top:12px"><button class="bt mini" type="button" data-act="imprimer" ${F.length?'':'disabled'}>🖨 Imprimer / PDF le bilan</button><button class="bt mini" type="button" data-act="csv" ${F.length?'':'disabled'}>⬇ Bilan en CSV</button></div>`;
 }
@@ -626,7 +626,7 @@ document.addEventListener('click',async ev=>{
     case 'qrnav':await montrerQR(+v);return;
     case 'qrfin':S.envoi[n]=Object.assign(S.envoi[n]||{},{qr:Date.now()});fermer();if(sauvAuto())await sauvegardeChiffree(true);break;
     case 'enligne':{
-      if(!lienEnvoi()){fen(`<h3>Envoi en ligne</h3><p>L’envoi en ligne n’est pas encore activé par le professeur.</p><p><b>Montre ton QR code</b> au professeur à la place.</p><div class="rangee" style="justify-content:space-between"><button class="bt" type="button" data-act="fermer">Fermer</button><button class="bt noir" type="button" data-act="qr">Montrer le QR code</button></div>`);return}
+      if(!lienEnvoi()){fen(`<h3>Envoi en ligne</h3><p>L’envoi en ligne n’est pas encore activé par le professeur.</p><p><b>Montre ton QR code</b> au professeur à la place.</p><div class="rangee" style="justify-content:space-between"><button class="bt" type="button" data-act="fermer">Fermer</button><button class="bt noir" type="button" data-act="qr">▦ Montrer le QR au prof</button></div>`);return}
       const ok=await enregistrerFichiers();if(!ok)return;if(sauvAuto())await sauvegardeChiffree(true);
       fen(`<h3>Dernière étape</h3><p>Les fichiers de la séance sont prêts. Touche « Déposer », puis choisis-les dans Téléchargements (ou Fichiers).</p><div class="rangee" style="justify-content:space-between"><button class="bt" type="button" data-act="fermer">Fermer</button><a class="bt orange" href="${esc(lienEnvoi())}" target="_blank" rel="noopener" data-act="fermer">Déposer</a></div>`);return}
     default:return;
