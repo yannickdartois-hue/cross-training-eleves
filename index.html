@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-32.png">
 <title>Cross training · Élève</title>
-<script>try{if(localStorage.getItem("eps_theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<!-- v1.21 : thème clair toujours pour les élèves (le choix « sombre » mémorisé n'est plus appliqué) -->
 <style>
 @font-face{font-family:"Archivo";src:url(polices/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:"Atkinson";src:url(polices/atkinson-400.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -479,6 +479,9 @@ html[data-qui="1"] .qui button.ici{background:#1d4ed8;border-color:#1d4ed8}
 <link rel="stylesheet" href="eps-charte-v1.css">
 <style>/* Charte v1 — Cross training : couleur de l'activité */
 :root{--act:#c2410c;--act-fonce:#782808;--act-pale:#f9e6dc;--act-sombre:#e2967a;--act-pale-sombre:#3a2014}
+
+/* v1.21 · le bouton de thème sombre n'est plus dans la barre (thème clair par défaut, charte) */
+#theme{display:none!important}
 </style>
 </head>
 <body>

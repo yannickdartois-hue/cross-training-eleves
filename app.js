@@ -132,7 +132,7 @@ function vChoix(){
   const C=Object.keys(ROOT.classes).sort();
   /* v1.17 : accueil allégé — le binôme en premier, en grand et en couleur ; « Nouveau binôme » replié ; démo en petit (le QR du jour se scanne dans la séance) */
   const nouveau=`${C.length?`<div class="rangee" style="margin-bottom:10px">${C.map(c=>`<button type="button" class="bt" data-act="nouveau" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}<button type="button" class="bt orange" data-act="nouveauqr" style="display:flex;width:100%;max-width:520px;justify-content:center;min-height:54px;font-size:18px">📷 Scanner le QR de la classe</button>`;
-  return `<h2>${G.length?'Ton binôme':'Commencer'}</h2>
+  return installHTML()+`<h2>${G.length?'Ton binôme':'Commencer'}</h2>
   ${G.length?Object.entries(parC).map(([c,L])=>`<p class="acc-cl">${esc(c)}</p><div class="acc-grp">${L.map(([id,g])=>{const ne=g.nonEnv&&g.nonEnv.length;return `<button type="button" class="acc-g" style="background:${coulG(id)}" data-act="choisir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${nom(g)}</span>${ne?`<span class="acc-ne">⚠ Séance ${g.nonEnv.join(', ')} non envoyée</span>`:''}</button>`}).join('')}</div>`).join('')
     +`<details class="carte acc-nouveau"><summary>＋ Nouveau binôme</summary>${nouveau}</details>`
   :`<section class="carte"><h3>＋ Nouveau binôme</h3>${nouveau}</section>`}
@@ -230,7 +230,7 @@ function barreTourS(bas){const i=iSuivEl();if(i<0)return '';const pn=e=>esc(Stri
 function vSeance(){
   const E=elv(),n=S.seance,r=rec(E.id,n),mob=r.mobile||tab(E.id).mobile||'';
   const sce=estG()&&(SCE[pk()]||[]).includes(n);
-  let h=installHTML()+programme(n);
+  let h=programme(n);   /* v1.21 : le conseil d'installation est sur l'accueil, plus dans la séance */
   h+=barreTourS();
   h+=`<section class="carte"><label class="coche disp"><input type="checkbox" data-ch="disp" ${r.disp?'checked':''}> Aujourd’hui je suis dispensé(e) : je suis assistant et juge de mon binôme</label>${r.disp?AVT('blesse','Tu es dispensé(e) : aujourd’hui, tu aides et tu juges ton binôme.'):''}
     <label class="ch" for="mob">Mon mobile</label><select id="mob" data-ch="mobile"><option value="">— pas encore choisi —</option>${Object.entries(MOBILES).filter(([k])=>k==='mod'||k==='elev').map(([k,M])=>`<option value="${k}"${mob===k?' selected':''}>${esc(M.nom)} · FC ${M.fc}</option>`).join('')}</select>
