@@ -158,7 +158,7 @@ function rendre(){
   $('#onglets').innerHTML=O.map(o=>`<button type="button" data-act="tab" data-v="${o[0]}" class="${S.tab===o[0]?'ici':''}${o[0]==='envoi'&&ne.length?' alerte':''}"><i aria-hidden="true">${o[1]}</i><b>${o[2]}</b></button>`).join('');
   $('#onglets').hidden=!g;
   const V={groupe:vGroupe,seance:vSeance,moi:vMoi,jourj:vJourJ,progres:vProgres,envoi:vEnvoi};
-  $('#main').innerHTML=(g?bandeauReprise():'')+(ne.length&&S.tab!=='envoi'&&S.tab!=='groupe'?`<button type="button" class="nonenvoye eps-av-ligne" data-act="tab" data-v="envoi">${AVM('envoyer')}<span>⚠ Séance ${ne.join(', ')} non envoyée au professeur : touche ici pour l’envoyer</span></button>`:'')+(V[S.tab]||vSeance)();
+  $('#main').innerHTML=(g?bandeauReprise():'')+(ne.length&&S.tab!=='envoi'&&S.tab!=='groupe'?`<button type="button" class="nonenvoye ne1" data-act="tab" data-v="envoi"><span>⚠ Séance ${ne.join(', ')} non envoyée</span><b>Envoyer ›</b></button>`:'')+(V[S.tab]||vSeance)();
 }
 
 /* ----- Binôme ----- */
