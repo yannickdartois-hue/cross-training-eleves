@@ -43,7 +43,7 @@ async function enregistrer(){
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},CLEF,new TextEncoder().encode(JSON.stringify(S)));
   Object.assign(g,{classe:S.classe,noms:S.eleves.map(e=>prenom(e.nom)),iv:b64(iv),data:b64(ct),vu:Date.now(),nonEnv:nonEnvoyees()});delete g.clair;
-  ecrireRoot();
+  ecrireRoot();try{window.EPSCours&&EPSCours.enregistre()}catch(e){}
 }
 async function ouvrir(id,code){
   const g=ROOT.groupes[id];
@@ -138,6 +138,12 @@ function vChoix(){
   :`<section class="carte"><h3>＋ Nouveau binôme</h3>${nouveau}</section>`}
   <div class="acc-outils"><button type="button" class="bt mini" data-act="demo">👀 Démo</button></div><p style="text-align:center"><label class="small acc-recup" for="reprise">📥 Reprendre un carnet (tablette changée)</label><input id="reprise" type="file" accept=".json,application/json" hidden></p>`;
 }
+/* 10/12/2026 (eps-cours.js) : découverte guidée, une seule fois par téléphone */
+function decouverteCT(){if((typeof DEMO!=='undefined'&&DEMO)||!window.EPSCours||!S||!S.eleves.length||S.tab!=='seance')return;
+  EPSCours.decouverte({cle:'cross-training-eleves:decouverte',ecrans:[
+   ['✏️ Qui saisit ?','Touche <b>ton prénom</b> en haut : chacun a son mobile, ses WOD et son bilan sur le même téléphone.'],
+   ['🏋️ Ta séance','La ligne <b>« ▶ À faire »</b> te dit toujours quoi faire maintenant : ton mobile, ton WOD, puis la fin de séance.'],
+   ['📤 En fin de cours','Onglet <b>📤 Envoyer</b> : montre le QR au prof. Tout est enregistré au fur et à mesure (<b>✓ Enregistré</b>).']]})}
 function rendre(){
   try{document.documentElement.dataset.qui=S&&S.eleves&&S.eleves.length>1?String(S.cur):''}catch(e){}
   document.querySelectorAll('.barre .bt[data-act]').forEach(x=>x.hidden=!S);
@@ -159,6 +165,7 @@ function rendre(){
   $('#onglets').hidden=!g;
   const V={groupe:vGroupe,seance:vSeance,moi:vMoi,jourj:vJourJ,progres:vProgres,envoi:vEnvoi};
   $('#main').innerHTML=(g?bandeauReprise():'')+(ne.length&&S.tab!=='envoi'&&S.tab!=='groupe'?`<button type="button" class="nonenvoye ne1" data-act="tab" data-v="envoi"><span>⚠ Séance ${ne.join(', ')} non envoyée</span><b>Envoyer ›</b></button>`:'')+(V[S.tab]||vSeance)();
+  decouverteCT();
 }
 
 /* ----- Binôme ----- */
@@ -227,11 +234,17 @@ function carteWod(W,i,mob){
 function iSuivEl(){const n=S&&S.eleves?S.eleves.length:0;return n>1?(S.cur+1)%n:-1}
 function barreTourS(bas){const i=iSuivEl();if(i<0)return '';const pn=e=>esc(String(e.nom||'').split(/\s+/)[0]||e.nom);
   return `<div class="eltour t${'abcd'[S.cur%4]}${bas?' bas':''}"><span>✏️ Saisies de <b>${pn(elv())}</b></span><button type="button" data-act="tourS" data-v="${i}">Passer aux saisies de ${pn(S.eleves[i])} ▶</button></div>`}
+/* 10/12/2026 (eps-cours.js) : ce qui manque à un élève, et la ligne « ▶ À faire » */
+function manquesCT(E,n){const r=rec(E.id,n),m=[];if(r.disp)return m;if(!(r.mobile||tab(E.id).mobile))m.push('mobile');
+  if(!r.wods.some(w=>w.fait))m.push('WOD fait');if(!(r.rs||{}).etoiles||!(r.rs||{}).fatigue)m.push('étoiles et fatigue');if(!String(r.bilan||'').trim())m.push('bilan');return m}
+function aFaireCT(E,n,r){if(!window.EPSCours)return '';if(r.disp)return EPSCours.aFaire(prenom(E.nom),'aujourd’hui tu es assistant et juge de ton binôme');
+  const m=manquesCT(E,n),T={'mobile':'choisis ton mobile','WOD fait':'fais ton WOD, puis coche « Fait »','étoiles et fatigue':'fin de séance : note ta séance et ta fatigue','bilan':'fin de séance : écris ton bilan'};
+  return EPSCours.aFaire(prenom(E.nom),m.length?T[m[0]]:(nonEnvoyees().some(x=>+x===+n)?'tout est rempli : 📤 Envoyer, montre le QR au prof':'séance envoyée ✓'))}
 function vSeance(){
   const E=elv(),n=S.seance,r=rec(E.id,n),mob=r.mobile||tab(E.id).mobile||'';
   const sce=estG()&&(SCE[pk()]||[]).includes(n);
   let h=programme(n);   /* v1.21 : le conseil d'installation est sur l'accueil, plus dans la séance */
-  h+=barreTourS();
+  h+=barreTourS()+aFaireCT(E,n,r);
   h+=`<section class="carte"><label class="coche disp"><input type="checkbox" data-ch="disp" ${r.disp?'checked':''}> Aujourd’hui je suis dispensé(e) : je suis assistant et juge de mon binôme</label>${r.disp?AVT('blesse','Tu es dispensé(e) : aujourd’hui, tu aides et tu juges ton binôme.'):''}
     <label class="ch" for="mob">Mon mobile</label><select id="mob" data-ch="mobile"><option value="">— pas encore choisi —</option>${Object.entries(MOBILES).filter(([k])=>k==='mod'||k==='elev').map(([k,M])=>`<option value="${k}"${mob===k?' selected':''}>${esc(M.nom)} · FC ${M.fc}</option>`).join('')}</select>
     ${mob?`<p class="small muted">${esc(MOBILES[mob].wod)}</p>`:''}</section>`;
@@ -421,10 +434,11 @@ function exportEleve(E,n){
 function fichiers(n){const L=[];S.eleves.forEach(E=>{const o=exportEleve(E,n);if(o)L.push({nom:CTL.nomFichier(S.classe,E.nom,n),o})});return L}
 function vEnvoi(){
   const n=S.seance,F=fichiers(n),ev=S.envoi[n]||{},LET='ABC';
+  const ctrl=window.EPSCours?EPSCours.finCours({titre:'Avant le QR · séance '+n,lignes:S.eleves.map(E=>({nom:prenom(E.nom),manques:manquesCT(E,n)}))}):'';
   const lignes=S.eleves.map((E,k)=>{const o=exportEleve(E,n);const nb=o?o.wods.filter(w=>w.fait).length:0;
     return `<li class="${o?'':'manque'}"><span class="lettre">${LET[k]}</span><span><b>${esc(E.nom)}</b><small>${o?(o.dispense?'dispensé(e) · ':'')+nb+' WOD fait'+(nb>1?'s':'')+(o.bilan?' · bilan écrit':''):'rien de saisi'}</small></span>${o?'<em>✓</em>':''}</li>`}).join('');
   const heure=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-  return `<h2>Fin de séance ${n}</h2>${(ev.qr||ev.fichier)&&F.length&&!nonEnvoyees().includes(n)?AVT('bravo','Séance envoyée. Bravo, à la prochaine !'):''}<section class="carte"><h3>Ma séance du jour</h3><ul class="envoi">${lignes}</ul></section>
+  return `<h2>Fin de séance ${n}</h2>${(ev.qr||ev.fichier)&&F.length&&!nonEnvoyees().includes(n)?AVT('bravo','Séance envoyée. Bravo, à la prochaine !'):ctrl}<section class="carte"><h3>Ma séance du jour</h3><ul class="envoi">${lignes}</ul></section>
   <div class="gros">
     <button class="bt orange" type="button" data-act="qr" ${F.length?'':'disabled'}>▦ Montrer le QR au prof</button>${ev.qr?`<p class="ok small">✓ QR montré à ${heure(ev.qr)}</p>`:''}
     <button class="bt" type="button" data-act="enligne" ${F.length?'':'disabled'}>☁️ Envoyer en ligne</button>${ev.fichier?`<p class="ok small">✓ envoyée à ${heure(ev.fichier)}</p>`:''}

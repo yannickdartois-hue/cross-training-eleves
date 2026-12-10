@@ -15,7 +15,7 @@ const serveur=(dir,port)=>spawn('python3',['-m','http.server',String(port)],{cwd
  const S=[serveur(RACINE,8781)];if(fs.existsSync(PROF))S.push(serveur(PROF,8782));await new Promise(r=>setTimeout(r,800));
  const b=await chromium.launch();const errs=[];
  try{
- const ctx=await b.newContext({viewport:{width:1024,height:900},acceptDownloads:true});const p=await ctx.newPage();
+ const ctx=await b.newContext({viewport:{width:1024,height:900},acceptDownloads:true});const p=await ctx.newPage();await p.addInitScript(()=>{try{localStorage.setItem('cross-training-eleves:decouverte','1')}catch(e){}});   /* 10/12/2026 : découverte guidée (eps-cours.js) déjà vue */
  p.on('pageerror',e=>errs.push(e.message));await p.clock.install();
  await p.goto('http://localhost:8781/index.html');await p.waitForTimeout(300);
  await p.click('[data-act=demo]');await p.waitForTimeout(2500);
