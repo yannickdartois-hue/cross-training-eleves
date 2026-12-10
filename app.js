@@ -488,13 +488,16 @@ async function sauvegardeChiffree(auto){
 const sauvAuto=()=>S&&S.sauvAuto!==false;
 function recevoirClasse(o){
   if(o.t!=='C')throw new Error('Ce n’est pas le QR de la classe.');
-  const c={classe:o.c,eleves:o.l||[],lien:o.u||'',niv:o.n||'p',dem:o.m||'p',s:o.s||'l'};
+  /* 11/12/2026 : QR du cours léger (leg, sans liste ni lien) → on garde ce que le téléphone connaît déjà */
+  const lg=!!o.leg,av=lg?(ROOT.classes[o.c]||(S&&S.classe===o.c&&S.cfg)||{}):{};
+  const c={classe:o.c,eleves:o.l||av.eleves||[],lien:o.u!=null?o.u:(av.lien||''),niv:o.n||'p',dem:o.m||'p',s:o.s||'l'};
+  if(lg&&!c.eleves.length&&(!S||(S.eleves.length&&S.classe&&S.classe!==o.c)))throw new Error('Ce QR ouvre la séance du jour. Pour créer ton groupe sur ce téléphone, demande au professeur le « QR d’inscription » (avec la liste de la classe).');
   if(window.EPSCode)EPSCode.memoriserCle(o.c,o.cc);
   if(window.EPSCode&&EPSCode.appliquerJour&&o.cj)EPSCode.appliquerJour(o.c,o.cj); // QR du jour : ouvre la séance sans taper le code
   ROOT.classes[o.c]=c;ecrireRoot();
   if(!S||(S.eleves.length&&S.classe&&S.classe!==o.c)){setTimeout(()=>{if(S)verrouiller().then(rendre);demanderCode('Nouveau binôme · '+o.c,'Choisissez un code secret de 4 chiffres. Retenez-le : il sera demandé à chaque cours.',x=>nouveauGroupe(o.c,x),true)},300);return 'Classe '+o.c+' enregistrée.'}
   S.cfg=JSON.parse(JSON.stringify(c));S.classe=o.c;sauver();rendre();
-  return 'Classe '+o.c+' : '+(o.l||[]).length+' élèves.';
+  return 'Classe '+o.c+' : '+c.eleves.length+' élèves.';
 }
 
 /* ---------- Fenêtres ---------- */
