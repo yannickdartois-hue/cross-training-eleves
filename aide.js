@@ -8,7 +8,7 @@ window.EPS_AIDE={appli:'Cross training · Élève',bouton:false,publics:[
 </ul>`},
 
 {t:'Commencer (premier cours)',html:`<ol>
-<li><span class="bouton">Scanner le QR de la classe</span> : vise le QR que le professeur affiche.</li>
+<li><span class="bouton">Scanner le QR de la classe</span> : vise le QR que le professeur affiche (le <b>QR d’inscription</b>, avec la liste de la classe).</li>
 <li>Choisissez vos deux noms dans la liste (une tablette par binôme).</li>
 <li>Choisissez un <b>code secret à 4 chiffres</b> et retenez-le : il ouvre votre carnet à chaque cours. Un autre binôme ne peut pas le lire.</li>
 </ol><p class="astuce">Aux cours suivants : touche le nom de ton binôme sur l’accueil, puis le code.</p>`},
@@ -46,7 +46,7 @@ window.EPS_AIDE={appli:'Cross training · Élève',bouton:false,publics:[
 <li>Le carnet se verrouille après 20 min sans activité sur une tablette partagée, après 2 h sur un téléphone avec un seul carnet (jamais pendant un chrono).</li></ul>`}]},
 {id:'prof',titre:'Professeur',chapitres:[
 {t:'Mettre en place',html:`<ol><li>Outil prof (cross-training-prof) → <b>Classes</b> : import Pronote, niveau (1re ou Tle), démarche (progressive ou GAREEPS), lien de dépôt du Nuage (facultatif).</li>
-<li>Premier cours : <b>QR de démarrage</b> affiché, chaque tablette le scanne.</li></ol>`},
+<li>Premier cours : <b>QR d’inscription</b> affiché (bouton « 📋 Nouveau téléphone ? » sous le QR de démarrage), chaque tablette le scanne.</li></ol>`},
 {t:'Formats proposés à chaque séance',html:`<p>« + Ajouter un WOD » montre en premier les formats prévus par la séance du jour, déjà réglés (tableau <b>DU_JOUR</b> du fichier logique.js) ; les autres sont repliés sous « Autres formats ». Dans l’éditeur, l’élève peut changer de version (épreuve N1 à N3 de son mobile, ou entraînement réglable). Le WOD envoyé garde sa version : l’outil prof le lit comme avant. Les exercices sans photo ni dessin montrent l’image de leur vidéo, gardée hors ligne après une première ouverture avec internet.</p>`},
 {t:'Origine du chrono',html:`<p>Les formats et réglages du chrono (Tabata à régler, niveaux N0 à N4, EMOM+1, FOR TIME à paliers dégressifs, son / vibreur / muet, couleurs de la minute) reprennent l’appli <b>Cross Training Pompidou</b> conçue par Yannick Dartois (dépôt « cross-training-pompidou »), qui reste disponible telle quelle. Le détail de ce qui a été repris ou adapté est dans le fichier ORIGINE-cross-training-pompidou.md du dépôt.</p>`},
 {t:'Saisie légère ou complète',html:`<p>Outil prof → Classes → <b>Saisie des élèves</b>. <b>Légère</b> (par défaut) : FC, critères en fin de WOD, effort 1 à 10, décision. <b>Complète</b> : en plus, critères après chaque exercice, ressenti par zone, conseil du coach, commentaires, étoile et fatigue de séance. Le réglage passe par le QR de démarrage : refaites-le scanner après un changement.</p>`},
