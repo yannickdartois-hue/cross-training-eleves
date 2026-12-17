@@ -243,7 +243,7 @@ function aFaireCT(E,n,r){if(!window.EPSCours)return '';if(r.disp)return EPSCours
 function vSeance(){
   const E=elv(),n=S.seance,r=rec(E.id,n),mob=r.mobile||tab(E.id).mobile||'';
   const sce=estG()&&(SCE[pk()]||[]).includes(n);
-  let h=programme(n);   /* v1.21 : le conseil d'installation est sur l'accueil, plus dans la séance */
+  let h=`<div class="rep-acces"><button class="bt mini" type="button" data-act="repert">📖 Répertoire des exercices</button></div>`+programme(n);   /* v1.21 : le conseil d'installation est sur l'accueil, plus dans la séance */
   h+=barreTourS()+aFaireCT(E,n,r);
   h+=`<section class="carte"><label class="coche disp"><input type="checkbox" data-ch="disp" ${r.disp?'checked':''}> Aujourd’hui je suis dispensé(e) : je suis assistant et juge de mon binôme</label>${r.disp?AVT('blesse','Tu es dispensé(e) : aujourd’hui, tu aides et tu juges ton binôme.'):''}
     <label class="ch" for="mob">Mon mobile</label><select id="mob" data-ch="mobile"><option value="">— pas encore choisi —</option>${Object.entries(MOBILES).filter(([k])=>k==='mod'||k==='elev').map(([k,M])=>`<option value="${k}"${mob===k?' selected':''}>${esc(M.nom)} · FC ${M.fc}</option>`).join('')}</select>
@@ -553,6 +553,29 @@ function aQuiLeTour(){const k=S.cur;
     <button type="button" class="preset" data-act="tour" data-v="${k}"><b>↩ Rester sur ${esc(prenom(S.eleves[k].nom))}</b><small>WOD suivant</small></button></div>`)}
 
 /* ---------- Évènements ---------- */
+
+/* v1.xx : répertoire des exercices (par niveau, filtre par zone) — consultation libre, hors ligne */
+let REP={niv:0,zone:''};
+function ouvrirRepertoire(){
+  const L=MVS().filter(m=>(!REP.niv||m.n===REP.niv)&&(!REP.zone||m.z===REP.zone)).sort((a,b)=>a.n-b.n||a.nom.localeCompare(b.nom,'fr'));
+  const puce=(act,v,lib,on)=>`<button type="button" class="${on?'on':''}" data-act="${act}" data-v="${v}">${esc(lib)}</button>`;
+  const grp=[1,2,3].filter(n=>!REP.niv||REP.niv===n).map(n=>{const M=L.filter(m=>m.n===n);if(!M.length)return '';
+    return `<h4 class="rep-niv n${n}">Niveau ${n} <small>· ${M.length}</small></h4><div class="rep-grille">${M.map(m=>`<button type="button" class="mvb" data-act="rmv" data-v="${esc(m.id)}"><span class="mv-v">${mvVisuel(m)}</span><b>${esc(m.nom)}</b><small>${esc(ZONES[m.z].court)}${m.m!=='pdc'?' · '+esc(MATERIEL[m.m].court):''}</small></button>`).join('')}</div>`}).join('');
+  fen(`<h3>📖 Répertoire des exercices</h3>
+    <div class="zones">${[[0,'Tous niveaux'],[1,'N1'],[2,'N2'],[3,'N3']].map(x=>puce('rniv',x[0],x[1],REP.niv===x[0])).join('')}</div>
+    <div class="zones">${[['','Toutes zones']].concat(Object.keys(ZONES).map(z=>[z,ZONES[z].nom])).map(x=>puce('rzone',x[0],x[1],REP.zone===x[0])).join('')}</div>
+    ${grp||'<p class="muted small">Aucun exercice.</p>'}
+    <div class="rangee" style="margin-top:12px"><button class="bt" type="button" data-act="fermer">Fermer</button></div>`,'large');
+}
+function ficheRepertoire(id){
+  const m=mvById(id);if(!m)return;
+  fen(`<h3>${esc(m.nom)}</h3><div class="rep-fiche-img">${mvVisuel(m)}</div>
+    <p class="small"><b>N${m.n}</b> · ${esc(ZONES[m.z].nom)} · ${esc(MATERIEL[m.m].nom)} ${boutonVideo(m.id,'mini')}</p>
+    ${(m.c||[]).length?`<ul class="small">${m.c.map((c,k)=>`<li><b>${esc(CT_CRIT[k]||'')}</b> : ${esc(c)}</li>`).join('')}</ul>`:''}
+    ${m.err?`<p class="small">⚠ <b>Erreur fréquente</b> : ${esc(m.err)}</p>`:''}
+    ${m.moins?`<p class="small">➖ <b>Plus facile</b> : ${esc(m.moins)}</p>`:''}${m.plus?`<p class="small">➕ <b>Plus difficile</b> : ${esc(m.plus)}</p>`:''}
+    <div class="rangee" style="margin-top:12px;justify-content:space-between"><button class="bt" type="button" data-act="repert">← Répertoire</button><button class="bt" type="button" data-act="fermer">Fermer</button></div>`,'large');
+}
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v;
@@ -584,6 +607,10 @@ document.addEventListener('click',async ev=>{
     case 'tab':fermer();S.tab=v;break;
     case 'groupe':S.tab='groupe';break;
     case 'seancesListe':ouvrirSeances();return;
+    case 'repert':ouvrirRepertoire();return;
+    case 'rniv':REP.niv=+v;ouvrirRepertoire();return;
+    case 'rzone':REP.zone=v;ouvrirRepertoire();return;
+    case 'rmv':ficheRepertoire(v);return;
       case 'seance':$('#modal').innerHTML='';S.seance=+v;QRS=null;S.jours=S.jours||{};S.jours[today()]=S.seance;break;
     case 'qui':S.cur=+v;break;
     case 'tourS':S.cur=+v;toast('✏️ Saisies de '+(String(S.eleves[S.cur].nom).split(/\s+/)[0]));setTimeout(()=>window.scrollTo(0,0),0);break;
